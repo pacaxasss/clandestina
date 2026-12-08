@@ -610,10 +610,9 @@
         id: 'barber-1',
         chair: 'CADEIRA 01',
         name: 'EDUARDO',
-        badge: 'Eduardo',
+        badge: 'MESTRE BARBEIRO',
         photo: 'assets/images/eduardo.jpeg',
         photoPosition: 'object-[50%_32%]',
-        specialty: 'Especialista em Degradê & Fade Cirúrgico',
         bookingUrl: 'https://buk.pt/barbearia-clandestina',
         icon: 'fa-scissors',
         borderTopColor: 'border-t-white'
@@ -622,10 +621,9 @@
         id: 'barber-2',
         chair: 'CADEIRA 02',
         name: 'FÁBIO',
-        badge: 'Fábio',
+        badge: 'MESTRE BARBEIRO',
         photo: 'assets/images/fabio.jpeg',
         photoPosition: 'object-[50%_28%]',
-        specialty: 'Mestre em Barboterapia & Toalha Quente',
         bookingUrl: 'https://buk.pt/barbearia-clandestina',
         icon: 'fa-bolt',
         borderTopColor: 'border-t-neutral-400'
@@ -634,10 +632,9 @@
         id: 'barber-3',
         chair: 'CADEIRA 03',
         name: 'PEDRO',
-        badge: 'Pedro',
+        badge: 'MESTRE BARBEIRO',
         photo: 'assets/images/pedro.jpeg',
         photoPosition: 'object-[50%_36%]',
-        specialty: 'Cortes Modernos, Texturização & Tesoura',
         bookingUrl: 'https://buk.pt/barbearia-clandestina',
         icon: 'fa-fire',
         borderTopColor: 'border-t-neutral-400'
@@ -690,7 +687,6 @@
         const safeName = (barber.name || 'Barbeiro').replace(/"/g, '&quot;');
         const safeChair = (barber.chair || `CADEIRA ${String(index + 1).padStart(2, '0')}`).replace(/"/g, '&quot;');
         const safeBadge = (barber.badge || barber.name || '').replace(/"/g, '&quot;');
-        const safeSpecialty = (barber.specialty || 'Profissional da Cadeira & Navalha').replace(/"/g, '&quot;');
         const safeBooking = (barber.bookingUrl || 'https://buk.pt/barbearia-clandestina').replace(/"/g, '&quot;');
 
         return `
@@ -719,9 +715,6 @@
               <h3 class="font-title text-2xl sm:text-3xl text-white tracking-wide uppercase leading-tight mb-1 group-hover:text-neutral-200 transition-colors">
                 ${safeName}
               </h3>
-              <p class="font-sans text-xs text-neutral-400 leading-relaxed line-clamp-2">
-                ${safeSpecialty}
-              </p>
             </div>
 
             <!-- Mini Separador Estético -->
@@ -732,7 +725,7 @@
 
           <!-- Ação Direta de Marcação na Plataforma Buk.pt -->
           <a href="${safeBooking}" target="_blank" rel="noopener noreferrer" onclick="if(window.sound) sound.playHairCutClipper(1.2)" class="interactive-el w-full py-2.5 sm:py-3 bg-neutral-900 hover:bg-white text-neutral-300 hover:text-black font-title text-sm uppercase tracking-wider transition-all flex items-center justify-center gap-2 border border-neutral-800 hover:border-white rounded-sm shadow-sm active:scale-95">
-            <span><strong class="font-black">MARCAR</strong> COM ${safeBadge}</span>
+            <span><strong class="font-black">MARCAR</strong> COM ${safeName}</span>
             <i class="fa-solid fa-scissors text-xs"></i>
           </a>
         </div>
