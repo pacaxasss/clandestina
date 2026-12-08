@@ -24,7 +24,7 @@
   <meta name="geo.position" content="39.4637;-8.1983">
   <meta name="ICBM" content="39.4637, -8.1983">
 
-  <!-- Open Graph / Redes Sociais (WhatsApp, Instagram, Facebook) -->
+  <!-- Open Graph / Redes Sociais (Partilhas & Instagram) -->
   <meta property="og:type" content="business.business">
   <meta property="og:title" content="BARBEARIA CLANDESTINA | Barbearia em Abrantes">
   <meta property="og:description" content="O ritual da navalha, corte fade milimétrico e toalha quente no centro histórico de Abrantes. Marcação direta no Buk.pt.">
@@ -532,11 +532,11 @@
 
         <!-- Informações Rápidas -->
         <div class="grid grid-cols-2 gap-2 text-[10px] font-mono text-neutral-400 pt-1">
-          <a href="https://api.whatsapp.com/send?phone=+351912345678" target="_blank" class="p-2.5 bg-neutral-900 border border-neutral-800 rounded-sm flex items-center justify-center gap-1.5 hover:text-white">
-            <i class="fa-brands fa-whatsapp text-emerald-500"></i> WhatsApp
-          </a>
-          <a href="https://instagram.com/abarbeariaclandestina" target="_blank" class="p-2.5 bg-neutral-900 border border-neutral-800 rounded-sm flex items-center justify-center gap-1.5 hover:text-white">
+          <a href="https://instagram.com/abarbeariaclandestina" target="_blank" rel="noopener noreferrer" class="p-2.5 bg-neutral-900 border border-neutral-800 rounded-sm flex items-center justify-center gap-1.5 hover:text-white">
             <i class="fa-brands fa-instagram text-neutral-300"></i> Instagram
+          </a>
+          <a href="https://linktr.ee/Barbeariaclandestina" target="_blank" rel="noopener noreferrer" class="p-2.5 bg-neutral-900 border border-neutral-800 rounded-sm flex items-center justify-center gap-1.5 hover:text-white">
+            <i class="fa-solid fa-link text-neutral-300"></i> Linktree
           </a>
         </div>
       </div>
@@ -848,32 +848,32 @@
       </svg>
     </div>
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center relative z-10">
       
-      <!-- Foto Real do Cartão Cliente em Cores Originais com Moldura P&B -->
-      <div class="lg:col-span-5 reveal reveal-left">
+      <!-- Foto Real do Cartão Cliente em Cores Originais com Moldura P&B (Embaixo no Mobile, Esquerda no Desktop) -->
+      <div class="order-2 lg:order-1 lg:col-span-5 reveal reveal-left">
         <div class="border border-neutral-800 p-2.5 bg-[#141414] shadow-xl shadow-black/60 rounded-sm relative">
-          <div class="absolute -top-1 left-6 px-3 py-0.5 bg-neutral-900 border border-neutral-700 text-white font-mono text-[9px] uppercase tracking-widest font-bold flex items-center">
+          <div class="absolute -top-1 left-6 z-10 px-3 py-0.5 bg-neutral-900 border border-neutral-700 text-white font-mono text-[9px] uppercase tracking-widest font-bold flex items-center">
             <span>FIDELIDADE OFICIAL</span>
           </div>
-          <div class="overflow-hidden">
+          <div class="overflow-hidden rounded-sm">
             <img
               src="assets/images/cartao_cliente.jpeg"
               alt="Cartão de Cliente real da Barbearia Clandestina"
               class="w-full h-auto object-cover hover:scale-[1.02] transition-transform duration-500 rounded-sm"
             >
           </div>
-          <div class="p-4 border-t border-neutral-800 flex items-center justify-between font-mono text-xs text-neutral-400">
+          <div class="p-3.5 sm:p-4 border-t border-neutral-800 flex items-center justify-between gap-3 font-mono text-[11px] sm:text-xs text-neutral-400">
             <span class="text-white font-semibold">
               CADERNETA DE FIDELIDADE
             </span>
-            <span class="text-neutral-300 font-bold">10 CARIMBOS = 1 CORTE GRÁTIS</span>
+            <span class="text-neutral-300 font-bold text-right">10 CARIMBOS = 1 CORTE GRÁTIS</span>
           </div>
         </div>
       </div>
 
-      <!-- Conteúdo Informativo do Cartão Cliente (Sem Carimbos Interativos) -->
-      <div class="lg:col-span-7 reveal">
+      <!-- Conteúdo Informativo do Cartão Cliente (Encima no Mobile, Direita no Desktop) -->
+      <div class="order-1 lg:order-2 lg:col-span-7 reveal">
         <div class="font-mono text-xs text-neutral-400 uppercase tracking-widest mb-2">
           <span>SISTEMA DE LEALDADE CLANDESTINA</span>
         </div>
@@ -1302,14 +1302,6 @@
               </span>
               <span class="text-[10px] text-neutral-500 group-hover:text-neutral-400">↗</span>
             </a>
-
-            <a href="https://api.whatsapp.com/send?phone=+351912345678&text=Ol%C3%A1%20Barbearia%20Clandestina!%20Gostaria%20de%20tirar%20uma%20d%C3%BAvida." target="_blank" rel="noopener noreferrer" class="w-full p-2.5 bg-[#121212] hover:bg-neutral-900 text-neutral-300 hover:text-white border border-neutral-800 hover:border-neutral-600 transition-all rounded-sm flex items-center justify-between group">
-              <span class="flex items-center gap-2">
-                <i class="fa-brands fa-whatsapp text-neutral-400 group-hover:text-emerald-500 transition-colors"></i>
-                <span>WhatsApp</span>
-              </span>
-              <span class="text-[10px] text-neutral-500 group-hover:text-neutral-400">↗</span>
-            </a>
           </div>
         </div>
 
@@ -1346,9 +1338,9 @@
   <!-- ==================== BARRA RÁPIDA FIXA MOBILE (BOTTOM DOCK) ==================== -->
   <div id="mobile-bottom-dock" class="fixed bottom-0 left-0 w-full z-40 md:hidden bg-[#0c0c0c]/95 backdrop-blur-md border-t border-neutral-800 px-3 py-2 pb-safe shadow-[0_-10px_25px_rgba(0,0,0,0.8)]">
     <div class="flex items-center gap-2 max-w-md mx-auto">
-      <a href="https://api.whatsapp.com/send?phone=+351912345678&text=Ol%C3%A1%20Barbearia%20Clandestina!%20Gostaria%20de%20marcar%20um%20hor%C3%A1rio." target="_blank" class="flex-1 py-2.5 px-2 bg-neutral-900 border border-neutral-800 hover:border-neutral-600 text-white font-mono text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 rounded-sm active:scale-95 transition-all">
-        <i class="fa-brands fa-whatsapp text-emerald-500 text-sm"></i>
-        <span>WhatsApp</span>
+      <a href="https://instagram.com/abarbeariaclandestina" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 px-2 bg-neutral-900 border border-neutral-800 hover:border-neutral-600 text-white font-mono text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 rounded-sm active:scale-95 transition-all">
+        <i class="fa-brands fa-instagram text-neutral-300 text-sm"></i>
+        <span>Instagram</span>
       </a>
       <a href="https://buk.pt/barbearia-clandestina" target="_blank" rel="noopener noreferrer" onclick="if(window.sound) sound.playScissors()" class="flex-[1.5] py-2.5 px-3 bg-white hover:bg-neutral-200 text-black font-title text-sm uppercase tracking-wider flex items-center justify-center gap-2 rounded-sm shadow-md active:scale-95 transition-all">
         <span><strong class="font-black text-black">MARCAR</strong> SERVIÇOS</span>
