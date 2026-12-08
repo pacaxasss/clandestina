@@ -1,0 +1,28 @@
+body {
+      background-color: #080808;
+      color: #e5e5e5;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #0d0d0d;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #262626;
+      border-radius: 2px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #ffffff;
+    }
+
+    /* Efeito de drop shadow brutalista */
+    .brutal-card {
+      background: #121212;
+      border: 1px solid #222222;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
