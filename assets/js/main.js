@@ -1,42 +1,25 @@
-/*
-     * MOTOR ACÚSTICO DA BARBEARIA CLANDESTINA (100% Web Audio API Nativo)
-     * Sons implementados com síntese física de áudio:
-     * 1. Clipper (Máquina de cortar cabelo com motor magnético contínuo e interruptor clack)
-     * 2. Shaver (Micro-lâminas elétricas de corte rente)
-     * 3. Tesoura de barbeiro (duplo corte estaladiço)
-     * 4. Navalha no couro (strop metálico)
-     * 5. Borrifador / Spray de água
-     * 6. Switch mecânico analógico
-     */
-
     /*
-     * REAL BARBER ACOUSTICS (100% Web Audio API Nativo)
-     * Modelagem acústica e física de ferramentas reais de barbearia:
-     * - Clipper Wahl/Andis: motor magnético 120Hz/240Hz com atrito granular de cabelo cortado
-     * - Foil Shaver: cabeça rotativa rápida de alta frequência com corte cerrado de barba
-     * - Tesouras de barbeiro: duplo corte seco de lâmina japonesa convexa de aço temperado
-     * - Navalha clássica: deslizamento dinâmico em assentador de couro bovino
-     * - Borrifador profissional: gatilho de mola e névoa atomizada fina
-     * - Carimbo oficial de fidelidade: impacto encorpado de borracha/madeira em papel
-     * - Câmara 35mm: obturador mecânico com cortina e espelho reflex
+     * MOTOR ACÚSTICO DA BARBEARIA CLANDESTINA
+     * Gravações reais selecionadas:
+     * 1. camera_shutter.mp3 -> Abertura de fotografias na Galeria
+     * 2. steam.mp3          -> Serviços de Barboterapia / Vapor / Skincare
+     * 3. click.mp3          -> Botões, sliders, menus e interações de interface
      */
     class BarberAudioEngine {
       constructor() {
         this.ctx = null;
         this.isMuted = false;
-        this.activeNodes = [];
+        this.lastPlayedAt = {};
+        this.fadeTimers = new WeakMap();
 
-        // Fontes de som reais (gravações de barbearia genuínas)
+        // Apenas os novos ficheiros de som reais em assets/sounds/
         this.soundSources = {
-          scissors: 'assets/sounds/real_scissors.wav',
-          scissorsSnip: 'assets/sounds/real_scissors_snip.wav',
-          clipper: 'assets/sounds/real_clipper_binaural.wav',
-          shaver: 'assets/sounds/clipper.mp3',
-          razor: 'assets/sounds/real_razor.wav',
-          spray: 'assets/sounds/real_spray.wav'
+          cameraShutter: 'assets/sounds/camera_shutter.mp3',
+          steam: 'assets/sounds/steam.mp3',
+          click: 'assets/sounds/click.mp3'
         };
 
-        // Pool de 3 instâncias pré-carregadas por som (permite sobreposição e resposta com 0ms de latência)
+        // Pool de 3 instâncias pré-carregadas por som (resposta imediata sem latência)
         this.pools = {};
         for (const [key, path] of Object.entries(this.soundSources)) {
           this.pools[key] = {
@@ -55,15 +38,6 @@
       }
 
       init() {
-        if (!this.ctx) {
-          const AudioContext = window.AudioContext || window.webkitAudioContext;
-          if (AudioContext) {
-            this.ctx = new AudioContext();
-          }
-        }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume().catch(() => {});
-        }
         this.unlockAll();
       }
 
@@ -76,237 +50,117 @@
       }
 
       setMute(mute) {
-        this.isMuted = false;
+        this.isMuted = Boolean(mute);
+        if (this.isMuted) this.stopAll();
       }
 
       stopAll() {
         for (const pool of Object.values(this.pools)) {
           pool.instances.forEach(a => {
             try {
+              const t = this.fadeTimers.get(a);
+              if (t) clearInterval(t);
               a.pause();
               a.currentTime = 0;
             } catch (e) {}
           });
         }
-        this.activeNodes.forEach(node => {
-          try {
-            if (node.stop) node.stop();
-            if (node.disconnect) node.disconnect();
-          } catch (e) {}
-        });
-        this.activeNodes = [];
       }
 
-      // Reproduz uma gravação real do pool de áudio com zero latência
-      playReal(key, volume = 1.0, maxDuration = null) {
+      // Reproduz gravação real com debounce de 70ms e fade-out opcional
+      playReal(key, volume = 0.8, maxDuration = null) {
         if (this.isMuted) return;
+        const now = performance.now();
+        if (this.lastPlayedAt[key] && (now - this.lastPlayedAt[key]) < 70) return;
+        this.lastPlayedAt[key] = now;
+
         const pool = this.pools[key];
         if (!pool) return;
         try {
           const a = pool.instances[pool.index];
           pool.index = (pool.index + 1) % pool.instances.length;
+
+          const existingTimer = this.fadeTimers.get(a);
+          if (existingTimer) clearInterval(existingTimer);
+
           a.pause();
           a.currentTime = 0;
-          a.volume = Math.min(1, Math.max(0, volume));
+          const targetVol = Math.min(1, Math.max(0, volume));
+          a.volume = targetVol;
+
           const p = a.play();
           if (p !== undefined) {
             p.catch(() => {});
           }
-          if (maxDuration) {
+
+          if (maxDuration && maxDuration > 0.35) {
+            const fadeMs = 350;
+            const startFadeDelay = Math.max(50, (maxDuration * 1000) - fadeMs);
             setTimeout(() => {
-              try {
-                a.pause();
-                a.currentTime = 0;
-              } catch (e) {}
-            }, maxDuration * 1000);
+              const steps = 10;
+              let step = 0;
+              const fadeInterval = setInterval(() => {
+                step++;
+                const ratio = Math.max(0, 1 - (step / steps));
+                try { a.volume = targetVol * ratio; } catch (e) {}
+                if (step >= steps) {
+                  clearInterval(fadeInterval);
+                  try {
+                    a.pause();
+                    a.currentTime = 0;
+                    a.volume = targetVol;
+                  } catch (e) {}
+                }
+              }, fadeMs / steps);
+              this.fadeTimers.set(a, fadeInterval);
+            }, startFadeDelay);
           }
         } catch (e) {}
       }
 
-      /* ========================================================
-         INSTRUMENTOS DE BARBEARIA: 100% GRAVAÇÕES ACÚSTICAS REAIS
-         ======================================================== */
-
-      /* 1. TESOURA REAL: Corte seco e nítido de cabelo com lâmina de aço */
-      playRealScissors() {
-        this.playReal('scissors', 1.0);
+      /* 1. OBTURADOR DE CÂMARA REAL (Galeria / Ampliar Fotografia) */
+      playCameraShutter() {
+        this.playReal('cameraShutter', 0.85);
       }
 
-      /* 2. TESOURA RÁPIDA: Snip individual */
-      playScissorsSnip() {
-        this.playReal('scissorsSnip', 1.0);
+      /* 2. VAPOR QUENTE / OZONO (Barboterapia & Tratamento de Rosto) */
+      playSteam(duration = 1.6) {
+        this.playReal('steam', 0.5, duration);
       }
 
-      /* 3. MÁQUINA DE CORTAR CABELO REAL (CLIPPER BINAURAL) */
-      playHairCutClipper(duration = 1.4) {
-        this.playReal('clipper', 1.0, duration);
-      }
-
-      /* 4. MÁQUINA SHAVER REAL (MOTOR ROTATIVO DE ACABAMENTO) */
-      playFoilShaver(duration = 1.3) {
-        this.playReal('shaver', 0.95, duration);
-      }
-
-      /* 5. NAVALHA CLÁSSICA REAL NO ASSENTADOR DE COURO */
-      playRazorStrop() {
-        this.playReal('razor', 1.0);
-      }
-
-      /* 6. BORRIFADOR DE BARBEIRO REAL (NÉVOA ATOMIZADA) */
       playWaterSpray() {
-        this.playReal('spray', 1.0);
+        this.playSteam(1.6);
       }
 
-      /* 7. NAVALHA NA PELE / CABEÇA AO DAR SCROLL (SÍNTESE FÍSICA + AMOSTRAGEM REAL) */
-      playRazorScrape(intensity = 1.0) {
-        if (this.isMuted) return;
-        this.init();
-        if (!this.ctx) return;
-
-        const now = this.ctx.currentTime;
-        const duration = 0.09 + Math.random() * 0.08; // 90ms a 170ms - raspada nítida de navalha
-
-        // Síntese procedural de fricção da lâmina no cabelo/pele (frequência de queratina)
-        const bufferSize = Math.max(256, Math.floor(this.ctx.sampleRate * duration));
-        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-        const data = buffer.getChannelData(0);
-
-        let lastVal = 0.0;
-        for (let i = 0; i < bufferSize; i++) {
-          const white = Math.random() * 2 - 1;
-          const follicleSnap = (Math.random() > 0.93) ? (Math.random() * 2 - 1) * 2.2 : 0;
-          lastVal = (white * 0.7 + follicleSnap * 0.3) - (lastVal * 0.25);
-          data[i] = lastVal;
-        }
-
-        const noise = this.ctx.createBufferSource();
-        noise.buffer = buffer;
-
-        // Filtro passa-banda sintonizado na ressonância do aço ao cortar cabelo
-        const bpf = this.ctx.createBiquadFilter();
-        bpf.type = 'bandpass';
-        bpf.frequency.setValueAtTime(3600 + Math.random() * 700, now);
-        bpf.Q.setValueAtTime(3.4, now);
-
-        // Filtro passa-alto para brilho e textura crocante
-        const hpf = this.ctx.createBiquadFilter();
-        hpf.type = 'highpass';
-        hpf.frequency.setValueAtTime(2000, now);
-
-        const gain = this.ctx.createGain();
-        const baseVol = Math.min(0.24, 0.12 * intensity);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(baseVol, now + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-        noise.connect(bpf);
-        bpf.connect(hpf);
-        hpf.connect(gain);
-        gain.connect(this.ctx.destination);
-
-        noise.start(now);
-        noise.stop(now + duration + 0.02);
-
-        // Micro-amostragem do som gravado real de navalha
-        if (Math.random() > 0.4) {
-          try {
-            const pool = this.pools['razor'];
-            if (pool) {
-              const inst = pool.instances[pool.index];
-              pool.index = (pool.index + 1) % pool.instances.length;
-              inst.currentTime = Math.random() * 0.35;
-              inst.playbackRate = 0.94 + Math.random() * 0.22;
-              inst.volume = Math.min(0.24, 0.13 * intensity);
-              const p = inst.play();
-              if (p) p.catch(() => {});
-              setTimeout(() => {
-                try { inst.pause(); } catch(e) {}
-              }, 170);
-            }
-          } catch(e) {}
-        }
+      playSpray() {
+        this.playSteam(1.6);
       }
 
-      /* ========================================================
-         MICRO-INTERAÇÕES MECÂNICAS DA INTERFACE
-         ======================================================== */
+      /* 3. CLIQUE MECÂNICO REAL (Botões, Sliders, Menu & Cards) */
+      playClick() {
+        this.playReal('click', 0.55);
+      }
 
-      /* Clique mecânico */
       playSwitch() {
         this.playClick();
       }
 
-      /* Clique tátil subtil */
-      playClick() {
-        if (this.isMuted) return;
-        this.init();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(2600, now);
-        osc.frequency.exponentialRampToValueAtTime(650, now + 0.016);
-        const gain = this.ctx.createGain();
-        gain.gain.setValueAtTime(0.09, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.025);
-      }
-
-      /* Tique de câmara */
-      playCameraShutter() {
-        this.playClick();
-      }
-
-      /* Carimbo mecânico da Caderneta de Fidelidade */
-      playHeavyStamp() {
-        if (this.isMuted) return;
-        this.init();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        const lowOsc = this.ctx.createOscillator();
-        lowOsc.type = 'sine';
-        lowOsc.frequency.setValueAtTime(165, now);
-        lowOsc.frequency.exponentialRampToValueAtTime(42, now + 0.12);
-        const lowGain = this.ctx.createGain();
-        lowGain.gain.setValueAtTime(0.55, now);
-        lowGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-        lowOsc.connect(lowGain);
-        lowGain.connect(this.ctx.destination);
-        lowOsc.start(now);
-        lowOsc.stop(now + 0.15);
-      }
-
-      /* Impacto profundo na consolidação do Logótipo Oficial */
-      playImpact() {
-        if (this.isMuted) return;
-        this.init();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        const sub = this.ctx.createOscillator();
-        sub.type = 'sine';
-        sub.frequency.setValueAtTime(115, now);
-        sub.frequency.exponentialRampToValueAtTime(30, now + 0.35);
-        const subGain = this.ctx.createGain();
-        subGain.gain.setValueAtTime(0.65, now);
-        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
-        sub.connect(subGain);
-        subGain.connect(this.ctx.destination);
-        sub.start(now);
-        sub.stop(now + 0.42);
-      }
-
-      /* Retrocompatibilidade */
-      startClipper() { this.playHairCutClipper(1.4); }
-      stopClipper() { this.playSwitch(); }
-      startShaver() { this.playFoilShaver(1.3); }
-      stopShaver() { this.playSwitch(); }
-      playScissors() { this.playRealScissors(); }
-      playRazor() { this.playRazorStrop(); }
-      playSpray() { this.playWaterSpray(); }
-      playStamp() { this.playHeavyStamp(); }
+      /* Slots reservados (sons antigos removidos; prontos para novas gravações) */
+      playRealScissors() {}
+      playScissorsSnip() {}
+      playHairCutClipper() {}
+      playFoilShaver() {}
+      playRazorStrop() {}
+      playRazorScrape() {}
+      playHeavyStamp() {}
+      playImpact() {}
+      startClipper() {}
+      stopClipper() {}
+      startShaver() {}
+      stopShaver() {}
+      playScissors() { this.playClick(); }
+      playRazor() {}
+      playStamp() {}
     }
 
     const sound = new BarberAudioEngine();
@@ -563,10 +417,12 @@
       loopCursor();
     }
 
-    // Hover sounds em botões e links
+    // Clique real e hover visual em botões e links
     document.querySelectorAll('.interactive-el, a, button').forEach(el => {
       el.addEventListener('mouseenter', () => {
         if (cursorRing) cursorRing.classList.add('hovering');
+      });
+      el.addEventListener('click', () => {
         sound.playClick();
       });
       el.addEventListener('mouseleave', () => {
@@ -1006,7 +862,7 @@
           : '';
 
         return `
-        <div onmouseenter="sound.playClick()" class="w-[80vw] sm:w-[58vw] md:w-auto shrink-0 snap-center md:snap-align-none reveal is-visible ${staggerClass} razor-sheen-card border border-neutral-800 bg-[#121212] hover:border-neutral-500 p-2.5 cursor-pointer group rounded-sm shadow-md transition-all relative" onclick="openPhoto('${safeSrc}', '${safeCaption}')">
+        <div class="w-[80vw] sm:w-[58vw] md:w-auto shrink-0 snap-center md:snap-align-none reveal is-visible ${staggerClass} razor-sheen-card border border-neutral-800 bg-[#121212] hover:border-neutral-500 p-2.5 cursor-pointer group rounded-sm shadow-md transition-all relative" onclick="openPhoto('${safeSrc}', '${safeCaption}')">
           <div class="aspect-square overflow-hidden bg-black relative rounded-sm">
             <img src="${safeSrc}" alt="${safeCaption}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
             <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center font-mono text-xs text-white uppercase tracking-wider">
@@ -1752,17 +1608,9 @@
                 }
               });
 
-              // Disparo acústico temático único de transição de secção
+              // Registo das secções visitadas (sem disparos automáticos no scroll)
               if (!visitedSections.has(id)) {
                 visitedSections.add(id);
-                try {
-                  if (id === 'quemsomos') sound.playRealScissors();
-                  else if (id === 'servicos') sound.playHairCutClipper(0.9);
-                  else if (id === 'cartao') sound.playHeavyStamp();
-                  else if (id === 'galeria') sound.playWaterSpray();
-                  else if (id === 'feedbacks') sound.playScissorsSnip();
-                  else if (id === 'contacto') sound.playRazorStrop();
-                } catch(e) {}
               }
             }
             break;
